@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Selamat Ulang Tahun — Pernak-pernik 💖</title>
+  <style>
+    :root{
+      --pink-1:#fff0f5; --pink-2:#ffd6e0; --accent:#ff69b4; --text:#4b2c39;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter, Poppins, system-ui, Arial;background:linear-gradient(180deg,var(--pink-1),var(--pink-2));color:var(--text);-webkit-font-smoothing:antialiased}
+    .page{min-height:100vh;padding:48px 20px 80px;display:flex;flex-direction:column;align-items:center;gap:22px}
+    .card{width:100%;max-width:980px;background:rgba(255,255,255,0.6);backdrop-filter: blur(6px);border-radius:18px;padding:26px;box-shadow:0 12px 30px rgba(150,50,90,0.12);position:relative;overflow:visible}
+    header{display:flex;gap:16px;align-items:center}
+    .avatar{width:80px;height:80px;border-radius:14px;background:linear-gradient(135deg,var(--accent),#ff9ab8);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:28px;cursor:pointer}
+    h1{margin:0;font-size:clamp(20px,3vw,32px)}
+    p.lead{margin:6px 0 0;color:rgba(75,44,57,0.9)}
+    .controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+    .btn{background:var(--accent);color:white;padding:8px 12px;border-radius:10px;border:none;cursor:pointer;box-shadow:0 6px 18px rgba(255,105,180,0.12)}
+    .btn.secondary{background:transparent;border:1px solid rgba(75,44,57,0.06);color:var(--text)}
+    main{display:grid;grid-template-columns:1fr 360px;gap:20px;margin-top:18px}
+    .left{padding:10px}
+    .right{padding:10px}
+    .messageBox{background:linear-gradient(180deg,rgba(255,255,255,0.75),rgba(255,240,245,0.8));padding:16px;border-radius:12px;border:1px solid rgba(255,182,193,0.6)}
+    .messageBox .title{font-weight:700;margin-bottom:8px}
+    .message{min-height:130px;font-size:16px;line-height:1.5;color:var(--text)}
+    .message.editable{border-radius:8px;padding:8px}
+    .gallery{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+    .thumb{width:84px;height:84px;border-radius:10px;object-fit:cover;box-shadow:0 6px 18px rgba(255,105,180,0.12);cursor:pointer;border:3px solid transparent}
+    .thumb.selected{border-color:rgba(255,105,180,0.9)}
+    canvas#confetti{position:absolute;inset:0;pointer-events:none;z-index:2}
+    .polaroid{position:absolute;width:110px;height:110px;border-radius:12px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,0.12);border:6px solid white;z-index:3}
+    @media (max-width:900px){main{grid-template-columns:1fr} .right{order:2}}
+    .foot{display:flex;justify-content:space-between;align-items:center;margin-top:16px;color:rgba(75,44,57,0.7);font-size:13px}
+    .small{font-size:13px;color:rgba(75,44,57,0.75)}
+    /* balloons & spark basic styles */
+    .balloon{position:absolute;border-radius:50% 50% 45% 45%;z-index:1}
+    .spark{position:absolute;z-index:1}
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="card" id="card">
+      <canvas id="confetti"></canvas>
+
+      <header>
+        <div class="avatar" id="avatar" tabindex="0" title="Klik untuk ganti inisial">HB</div>
+        <div>
+          <h1 id="title">Selamat Ulang Tahun, <span id="name">Nama</span>! 🎂</h1>
+          <p class="lead">Tambahkan pernak-pernik, foto, musik, dan video untuk membuat ucapan lebih personal.</p>
+
+          <div class="controls">
+            <button class="btn" id="playMusicBtn">▶ Putar Lagu</button>
+            <button class="btn" id="playVideoBtn">▶ Putar Video</button>
+            <button class="btn" id="confettiBtn">✨ Lepaskan Confetti</button>
+            <button class="btn secondary" id="downloadBtn">⬇ Unduh Gambar</button>
+          </div>
+        </div>
+      </header>
+
+      <main>
+        <section class="left">
+          <div class="messageBox">
+            <div class="title">Pesan Pribadi</div>
+            <div id="message" class="message editable" contenteditable="true">Selamat ulang tahun! Semoga selalu sehat, bahagia, dan tercapai semua impianmu. Tulis pesanmu di sini — bisa diubah langsung.</div>
+            <div class="small" style="margin-top:8px">Klik teks di atas untuk mengedit. Tombol unduh akan menyimpan kartu sebagai gambar (butuh koneksi internet untuk html2canvas jika diaktifkan).</div>
+          </div>
+
+          <div style="margin-top:14px">
+            <div class="title">Galeri Foto (klik untuk tambahkan)</div>
+            <div class="gallery" id="gallery">
+              <!-- Ganti src dengan foto Anda -->
+              <img src="photo1.jpg" class="thumb" data-src="photo1.jpg" alt="thumb1">
+              <img src="photo2.jpg" class="thumb" data-src="photo2.jpg" alt="thumb2">
+              <img src="photo3.jpg" class="thumb" data-src="photo3.jpg" alt="thumb3">
+              <img src="photo4.jpg" class="thumb" data-src="photo4.jpg" alt="thumb4">
+              <img src="photo5.jpg" class="thumb" data-src="photo5.jpg" alt="thumb5">
+            </div>
+          </div>
+
+          <div style="margin-top:14px" class="messageBox">
+            <div class="title">Tambahkan Foto Baru</div>
+            <input type="file" id="fileInput" accept="image/*" />
+            <div class="small">Pilih gambar untuk ditambahkan ke galeri (tidak diupload ke server, hanya ditampilkan di halaman).</div>
+          </div>
+        </section>
+
+        <aside class="right">
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div class="messageBox">
+              <div class="title">Video</div>
+              <video id="video" controls style="width:100%;border-radius:10px;max-width:100%;">
+                <source src="sample-video.mp4" type="video/mp4">
+                Browser tidak mendukung video.
+              </video>
+              <div class="small">Ganti file video dengan nama <code>sample-video.mp4</code> di folder yang sama.</div>
+            </div>
+
+            <div class="messageBox">
+              <div class="title">Musik</div>
+              <audio id="audio" controls style="width:100%">
+                <source src="sample-song.mp3" type="audio/mpeg">
+                Browser tidak mendukung audio.
+              </audio>
+              <div class="small">Untuk autoplay, pengguna harus melakukan interaksi.</div>
+            </div>
+
+            <div class="messageBox">
+              <div class="title">Opsi Pernak-pernik</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+                <button class="btn secondary" id="toggleBalloons">🎈 Balon</button>
+                <button class="btn secondary" id="togglePolaroids">🖼️ Polaroid</button>
+                <button class="btn secondary" id="toggleSparkle">✨ Sparkle</button>
+              </div>
+              <div class="small" style="margin-top:8px">Gunakan tombol untuk menambah/menghapus hiasan.</div>
+            </div>
+          </div>
+        </aside>
+      </main>
+
+      <div class="foot">
+        <div>Made with ❤️ — Ucapan Interaktif</div>
+        <div class="small">Ganti file foto/video/audio di folder yang sama untuk mempersonalisasi.</div>
+      </div>
+
+      <!-- placeholder polaroid (disembunyikan awalnya) -->
+      <img id="poly1" class="polaroid" src="photo1.jpg" style="top:-40px;left:-40px;width:120px;height:120px;display:none" alt="">
+      <img id="poly2" class="polaroid" src="photo2.jpg" style="top:10px;right:-30px;width:110px;height:110px;display:none" alt="">
+      <img id="poly3" class="polaroid" src="photo3.jpg" style="bottom:-30px;left:30px;width:100px;height:100px;display:none" alt="">
+    </div>
+  </div>
+
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // Element refs
+    const card = document.getElementById('card');
+    const confettiCanvas = document.getElementById('confetti');
+    let ctx = null;
+    if (confettiCanvas && confettiCanvas.getContext) {
+      ctx = confettiCanvas.getContext('2d');
+    }
+
+    // Resize confetti canvas to card size
+    function resizeCanvas(){
+      if(!confettiCanvas) return;
+      const rect = card.getBoundingClientRect();
+      confettiCanvas.width = Math.round(rect.width);
+      confettiCanvas.height = Math.round(rect.height);
+      confettiCanvas.style.width = rect.width + 'px';
+      confettiCanvas.style.height = rect.height + 'px';
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    // Confetti particle system (safe if ctx is null will noop)
+    let particles = [];
+    function burst(x=confettiCanvas.width/2, y=confettiCanvas.height/3){
+      for(let i=0;i<70;i++){
+        particles.push({
+          x, y,
+          vx: (Math.random()-0.5)*8,
+          vy: (Math.random()-1.5)*10,
+          r: Math.random()*6+3,
+          c: `hsl(${Math.floor(Math.random()*360)},80%,60%)`,
+          life: Math.random()*80+40
+        });
+      }
+    }
+    function render(){
+      if(ctx){
+        ctx.clearRect(0,0,confettiCanvas.width, confettiCanvas.height);
+        for(let i=particles.length-1;i>=0;i--){
+          const p = particles[i];
+          p.x += p.vx; p.y += p.vy; p.vy += 0.3; p.life--;
+          ctx.fillStyle = p.c;
+          ctx.fillRect(p.x, p.y, p.r, p.r*0.6);
+          if(p.life <= 0 || p.y > confettiCanvas.height + 50) particles.splice(i,1);
+        }
+      }
+      requestAnimationFrame(render);
+    }
+    render();
+
+    // Button bindings
+    const confettiBtn = document.getElementById('confettiBtn');
+    confettiBtn.addEventListener('click', (e) => {
+      const rect = card.getBoundingClientRect();
+      burst(rect.width/2, rect.height/3);
+    });
+
+    const audio = document.getElementById('audio');
+    const video = document.getElementById('video');
+    document.getElementById('playMusicBtn').addEventListener('click', ()=> {
+      if(!audio) return;
+      audio.play().catch(()=> alert('Pemutaran otomatis diblokir — tekan tombol Play pada kontrol audio.'));
+    });
+    document.getElementById('playVideoBtn').addEventListener('click', ()=> {
+      if(!video) return;
+      video.play().catch(()=> alert('Pemutaran otomatis diblokir — tekan tombol Play pada kontrol video.'));
+    });
+
+    // Download as PNG using html2canvas (loaded on demand)
+    document.getElementById('downloadBtn').addEventListener('click', async () => {
+      if(typeof window.html2canvas === 'undefined'){
+        // inject script
+        const s = document.createElement('script');
+        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+        s.onload = () => generateImage();
+        s.onerror = () => alert('Gagal memuat html2canvas. Periksa koneksi internet.');
+        document.body.appendChild(s);
+      } else {
+        generateImage();
+      }
+    });
+
+    async function generateImage(){
+      try {
+        const canvas = await window.html2canvas(card, { scale: 2, useCORS: true });
+        const a = document.createElement('a');
+        a.href = canvas.toDataURL('image/png');
+        a.download = 'ucapan_ulang_tahun.png';
+        a.click();
+      } catch (err) {
+        alert('Gagal membuat gambar: ' + (err && err.message ? err.message : err));
+      }
+    }
+
+    // Gallery interactions
+    const gallery = document.getElementById('gallery');
+    function makeThumbClickable(img){
+      img.addEventListener('click', () => {
+        // mark selected
+        gallery.querySelectorAll('.thumb').forEach(t=>t.classList.remove('selected'));
+        img.classList.add('selected');
+        addFloating(img.dataset.src || img.src);
+      });
+    }
+    // initialize existing thumbs
+    gallery.querySelectorAll('.thumb').forEach(makeThumbClickable);
+
+    // file input preview
+    const fileInput = document.getElementById('fileInput');
+    fileInput.addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if(!f) return;
+      const url = URL.createObjectURL(f);
+      const img = document.createElement('img');
+      img.src = url; img.className = 'thumb'; img.dataset.src = url; img.alt = 'new-thumb';
+      gallery.appendChild(img);
+      makeThumbClickable(img);
+    });
+
+    // floating polaroid creation (temporary)
+    function addFloating(src){
+      if(!src) return;
+      const img = document.createElement('img');
+      img.src = src; img.className = 'polaroid';
+      // random placement inside card
+      const left = Math.max(5, Math.random()*70);
+      const top = Math.max(5, Math.random()*60);
+      img.style.left = left + '%';
+      img.style.top = top + '%';
+      const size = 90 + Math.floor(Math.random()*50);
+      img.style.width = size + 'px';
+      img.style.height = size + 'px';
+      img.style.transform = `rotate(${(Math.random()-0.5)*20}deg)`;
+      card.appendChild(img);
+      // remove after some time
+      setTimeout(()=> { if(img && img.parentNode) img.parentNode.removeChild(img); }, 12000);
+    }
+
+    // Toggle polaroids (show/hide placeholders)
+    let polaroidsOn = false;
+    document.getElementById('togglePolaroids').addEventListener('click', () => {
+      polaroidsOn = !polaroidsOn;
+      ['poly1','poly2','poly3'].forEach(id=>{
+        const el = document.getElementById(id);
+        if(!el) return;
+        el.style.display = polaroidsOn ? 'block' : 'none';
+      });
+    });
+
+    // Balloons toggle
+    let balloonInterval = null;
+    document.getElementById('toggleBalloons').addEventListener('click', () => {
+      if(balloonInterval){
+        clearInterval(balloonInterval); balloonInterval = null;
+        // remove existing balloons
+        card.querySelectorAll('.balloon').forEach(b => b.remove());
+        return;
+      }
+      balloonInterval = setInterval(()=> {
+        const b = document.createElement('div');
+        b.className = 'balloon';
+        const w = 36 + Math.random()*30;
+        b.style.width = w + 'px'; b.style.height = (w*1.3) + 'px';
+        b.style.left = Math.random()*80 + '%';
+        b.style.bottom = '-80px';
+        b.style.background = `radial-gradient(circle at 40% 30%, #fff0f5, #ff80bf)`;
+        b.style.boxShadow = '0 6px 18px rgba(255,100,150,0.25)';
+        b.style.transition = 'transform 8s linear, bottom 8s linear, opacity 8s linear';
+        card.appendChild(b);
+        // animate
+        requestAnimationFrame(()=> {
+          b.style.transform = `translateY(-420px) rotate(${(Math.random()-0.5)*80}deg)`;
+          b.style.opacity = '0';
+        });
+        setTimeout(()=> { if(b && b.parentNode) b.parentNode.removeChild(b); }, 8200);
+      }, 700);
+    });
+
+    // Sparkle toggle
+    let sparkleInterval = null;
+    document.getElementById('toggleSparkle').addEventListener('click', () => {
+      if(sparkleInterval){
+        clearInterval(sparkleInterval); sparkleInterval = null; card.querySelectorAll('.spark').forEach(s=>s.remove()); return;
+      }
+      sparkleInterval = setInterval(()=> {
+        const s = document.createElement('div'); s.className = 'spark';
+        s.style.left = Math.random()*90 + '%'; s.style.top = Math.random()*90 + '%';
+        s.style.width = '10px'; s.style.height = '10px';
+        s.style.background = 'radial-gradient(circle at 50% 50%, #fff 0%, #ffd6e0 60%, transparent 60%)';
+        s.style.borderRadius = '50%'; s.style.opacity = '0.9';
+        card.appendChild(s);
+        setTimeout(()=> { s.style.opacity = '0'; }, 800);
+        setTimeout(()=> { if(s && s.parentNode) s.parentNode.removeChild(s); }, 1200);
+      }, 220);
+    });
+
+    // Typing effect for initial message (keeps contenteditable)
+    (function typeMessage(){
+      const el = document.getElementById('message');
+      const text = el.textContent.trim();
+      el.textContent = '';
+      let i = 0;
+      const t = setInterval(()=> {
+        el.textContent += text.charAt(i) || '';
+        i++;
+        if(i > text.length){ clearInterval(t); }
+      }, 20);
+    })();
+
+    // Avatar click to change name
+    const avatar = document.getElementById('avatar');
+    const nameSpan = document.getElementById('name');
+    avatar.addEventListener('click', () => {
+      const newName = prompt('Masukkan nama:', nameSpan.textContent);
+      if(newName !== null && newName.trim() !== ''){
+        nameSpan.textContent = newName.trim();
+        // set initials
+        const initials = newName.trim().split(' ').map(s => s[0]||'').slice(0,2).join('').toUpperCase();
+        avatar.textContent = initials || 'HB';
+      }
+    });
+    avatar.addEventListener('keydown', (ev) => {
+      if(ev.key === 'Enter') avatar.click();
+    });
+
+    // Initial resize (in case fonts/layout changed)
+    setTimeout(resizeCanvas, 300);
+  }); // DOMContentLoaded
+  </script>
+</body>
+</html>
